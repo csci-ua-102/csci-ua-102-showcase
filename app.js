@@ -1,23 +1,65 @@
 import { onSnapshot, query, orderBy } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js";
 import { submissionsCol } from './firebase-init.js';
 
-function escapeHtml(s){ return (s||'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-
 const pillWrap = document.getElementById('pills');
 const empty = document.getElementById('empty');
 
-const tooltip = document.createElement('div');
-tooltip.className = 'pill-tooltip';
-document.body.appendChild(tooltip);
+// RENDER-START
+function buildItem(item){
+  const el = document.createElement('div');
+  el.className = 'item';
+  el.style.animationDelay = (-Math.random() * 5).toFixed(2) + 's';
 
-function showTooltip(el, text){
-  tooltip.textContent = text;
-  const r = el.getBoundingClientRect();
-  tooltip.style.left = (r.left + r.width / 2) + 'px';
-  tooltip.style.top = (r.top - 10) + 'px';
-  tooltip.classList.add('show');
+  let card;
+  if(item.thumbnail){
+    card = document.createElement('div');
+    card.className = 'thumb-card';
+    const img = document.createElement('img');
+    img.src = item.thumbnail;
+    img.alt = item.team;
+    img.loading = 'lazy';
+    card.appendChild(img);
+  } else {
+    card = document.createElement('div');
+    card.className = 'name-card';
+    const span = document.createElement('span');
+    span.textContent = item.team;
+    card.appendChild(span);
+  }
+  el.appendChild(card);
+
+  // Caption sits BELOW the card (never over a neighbour) and is always visible.
+  const cap = document.createElement('div');
+  cap.className = 'caption';
+  const title = document.createElement('div');
+  title.className = 'caption-title';
+  title.textContent = item.team;
+  cap.appendChild(title);
+  if(item.desc){
+    const d = document.createElement('div');
+    d.className = 'caption-desc';
+    d.textContent = item.desc;
+    cap.appendChild(d);
+  }
+  el.appendChild(cap);
+
+  el.addEventListener('click', () => window.open(item.link, '_blank', 'noopener'));
+  return el;
 }
-function hideTooltip(){ tooltip.classList.remove('show'); }
+
+function renderAll(items, wrap){
+  wrap.innerHTML = '';
+  items.forEach((item, i) => {
+    wrap.appendChild(buildItem(item));
+    if(i < items.length - 1){
+      const arrow = document.createElement('span');
+      arrow.className = 'pill-arrow';
+      arrow.textContent = '→';
+      wrap.appendChild(arrow);
+    }
+  });
+}
+// RENDER-END
 
 onSnapshot(query(submissionsCol, orderBy('timestamp', 'asc')), (snap)=>{
   const items = snap.docs.map(d => d.data());
@@ -28,34 +70,5 @@ onSnapshot(query(submissionsCol, orderBy('timestamp', 'asc')), (snap)=>{
     return;
   }
   empty.style.display = 'none';
-
-  pillWrap.innerHTML = '';
-  items.forEach((item, i) => {
-    const el = document.createElement('div');
-    el.style.animationDelay = (-Math.random() * 5).toFixed(2) + 's';
-
-    if(item.thumbnail){
-      el.className = 'thumb-card';
-      const img = document.createElement('img');
-      img.src = item.thumbnail;
-      img.alt = item.team;
-      el.appendChild(img);
-      el.addEventListener('mouseenter', () => showTooltip(el, `${item.team}${item.desc ? ' — ' + item.desc : ''}`));
-    } else {
-      el.className = 'pill';
-      el.textContent = item.team;
-      el.addEventListener('mouseenter', () => showTooltip(el, item.desc || item.team));
-    }
-
-    el.addEventListener('mouseleave', hideTooltip);
-    el.addEventListener('click', () => window.open(item.link, '_blank', 'noopener'));
-    pillWrap.appendChild(el);
-
-    if(i < items.length - 1){
-      const arrow = document.createElement('span');
-      arrow.className = 'pill-arrow';
-      arrow.textContent = '→';
-      pillWrap.appendChild(arrow);
-    }
-  });
+  renderAll(items, pillWrap);
 }, (err)=>{ console.error('submissions listener error', err); });
