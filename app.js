@@ -8,6 +8,7 @@ const empty = document.getElementById('empty');
 function buildItem(item){
   const el = document.createElement('div');
   el.className = 'item';
+  el.title = item.team + (item.desc ? ' — ' + item.desc : '');
   el.style.animationDelay = (-Math.random() * 5).toFixed(2) + 's';
 
   let card;
