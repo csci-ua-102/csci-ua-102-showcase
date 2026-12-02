@@ -64,8 +64,21 @@ function renderAll(items, wrap){
 }
 // RENDER-END
 
+// Display order = order of the registration sheet. Anything not listed here
+// (a team added later) goes at the end, in the order it was submitted.
+const ORDER = [
+  'TREEE','Gamers Gang','Owasha','First In, First Out','Heap in Motion',
+  'Binary Search Tree Visualizer','Parsing Exhibition','Resizable Array Game',
+  'Stand Clear of the Closing Doors','QueueLab','Climbing the Stock Market',
+  'OPSEC','tree-Balance','Linked and Stacked','sorting lab','Arc','Linklist'
+].map(n => n.toLowerCase());
+const rank = t => { const i = ORDER.indexOf((t || '').trim().toLowerCase()); return i < 0 ? 1e6 : i; };
+
 onSnapshot(query(submissionsCol, orderBy('timestamp', 'asc')), (snap)=>{
-  const items = snap.docs.map(d => d.data());
+  const items = snap.docs.map(d => d.data())
+    .map((d, i) => ({d, i}))
+    .sort((a, b) => rank(a.d.team) - rank(b.d.team) || a.i - b.i)
+    .map(x => x.d);
 
   if(items.length === 0){
     pillWrap.innerHTML = '';
