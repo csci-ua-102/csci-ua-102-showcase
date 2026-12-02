@@ -50,13 +50,15 @@ function buildItem(item){
 function renderAll(items, wrap){
   wrap.innerHTML = '';
   items.forEach((item, i) => {
-    wrap.appendChild(buildItem(item));
+    const el = buildItem(item);
     if(i < items.length - 1){
+      // Arrow lives inside the item so it can never wrap onto a row by itself.
       const arrow = document.createElement('span');
       arrow.className = 'pill-arrow';
       arrow.textContent = '→';
-      wrap.appendChild(arrow);
+      el.appendChild(arrow);
     }
+    wrap.appendChild(el);
   });
 }
 // RENDER-END

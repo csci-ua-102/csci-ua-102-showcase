@@ -47,9 +47,9 @@ body{
 .wrap{
   position:relative;
   z-index:1;
-  max-width:980px;
+  max-width:1300px;
   margin:0 auto;
-  padding:40px 20px 90px;
+  padding:40px 24px 90px;
 }
 header.top{
   margin:0 auto 28px;
@@ -98,18 +98,19 @@ header.top h1{
   flex-wrap:wrap;
   justify-content:center;
   align-items:flex-start;
-  gap:44px 18px;
+  gap:44px 42px;
   padding:24px 10px 60px;
 }
 .item{
-  width:220px;
+  position:relative;
+  width:200px;
   cursor:pointer;
   animation:pill-bob 6s ease-in-out infinite;
 }
 .item:hover{ animation-play-state:paused; }
 .thumb-card, .name-card{
-  width:220px;
-  height:123.75px;
+  width:200px;
+  height:112.5px;
   border-radius:10px;
   overflow:hidden;
   box-shadow:0 10px 26px rgba(0,0,0,0.45), 0 0 0 1px var(--line-strong);
@@ -161,12 +162,18 @@ header.top h1{
 }
 .item:hover .caption-title{ color:var(--accent-soft); }
 .pill-arrow{
-  height:123.75px;
+  position:absolute;
+  top:0;
+  right:-34px;
+  width:28px;
+  height:112.5px;
   display:flex;
   align-items:center;
+  justify-content:center;
   color:var(--accent);
   opacity:0.75;
   font-size:22px;
+  pointer-events:none;
 }
 @keyframes pill-bob{
   0%,100%{ transform:translateY(0); }
